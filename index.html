@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Команда ИИ-агентов</title>
+<meta name="claude:search" content="Панель управления командой из 20 ИИ-агентов. Каждому агенту задаётся своя задача, подключаются плагины (GitHub, Slack, Notion и другие, можно добавить свой репозиторий с GitHub), назначаются 1–3 ИИ-руководителя и вводится API-ключ. Похоже на оркестратор мультиагентных систем; есть светлая и тёмная тема.">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f1f4f6;--sf:#fff;--tx:#12202a;--mu:#5d6d79;--bd:#d9e0e5;--ac:#0e7c86;--acx:#fff;--ok:#178a4a;--er:#cc2f2f;--wk:#c77a0a;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d151a;--sf:#15222a;--tx:#e6eef2;--mu:#8fa3af;--bd:#243540;--ac:#4fd1c5;--acx:#062226;--ok:#4ade80;--er:#f87171;--wk:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d151a;--sf:#15222a;--tx:#e6eef2;--mu:#8fa3af;--bd:#243540;--ac:#4fd1c5;--acx:#062226;--ok:#4ade80;--er:#f87171;--wk:#fbbf24;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.mu{color:var(--mu);font-size:13px}
+p{margin:6px 0}
+.box{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:12px 0}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.pri,#tabs button.on,.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.pri{font-weight:600}
+textarea,input[type=text],input[type=password],select{width:100%}
+textarea{resize:vertical;min-height:64px}
+#tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer}
+.card.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.card p{color:var(--mu);font-size:13px}
+.r{display:flex;align-items:center;gap:6px}
+.em{font-size:20px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mu);margin-left:auto;flex:none}
+.dot.work{background:var(--wk)}.dot.done{background:var(--ok)}.dot.err{background:var(--er)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{padding:4px 10px;border-radius:99px;font-size:13px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:8px;padding:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 0}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.row>*{flex:1 1 140px}.row>button{flex:0 0 auto}
+</style></head>
+<body><main>
+<h1>🤖 Команда ИИ-агентов</h1>
+<div class="mu" id="stat"></div>
+<div class="box"><textarea id="goal" placeholder="Общая цель для команды, например: запустить лендинг для кофейни"></textarea>
+<div class="row"><button class="pri" onclick="team()">Запустить команду</button></div></div>
+<div id="tabs"></div>
+<div id="view"></div>
+</main>
+<script>
+const A=[["🔎","Исследователь","Собирает факты и источники по теме"],["📊","Аналитик данных","Анализирует цифры и делает выводы"],["✍️","Копирайтер","Пишет тексты и описания"],["📝","Редактор","Вычитывает и улучшает тексты"],["🌐","Переводчик","Переводит на нужные языки"],["🔍","SEO-специалист","Подбирает ключевые слова и мета-теги"],["🖥️","Фронтенд","Верстает интерфейс сайта"],["⚙️","Бэкенд","Пишет серверную логику и API"],["🧪","Тестировщик","Ищет баги и пишет тесты"],["🚀","DevOps","Настраивает деплой и серверы"],["👀","Код-ревьюер","Проверяет пулреквесты"],["🖌️","Дизайнер","Рисует макеты и стиль"],["📣","Маркетолог","Строит стратегию продвижения"],["💬","SMM","Ведёт соцсети и контент-план"],["🎧","Поддержка","Отвечает клиентам"],["⚖️","Юрист","Проверяет договоры и риски"],["💰","Финансист","Считает бюджет и расходы"],["🤝","HR","Подбирает людей в команду"],["🗓️","Планировщик","Расставляет сроки и приоритеты"],["🗂️","Секретарь","Ведёт документы и протоколы"]];
+const P=[["github","🐙","GitHub","Репозитории, issues, пулреквесты"],["gitlab","🦊","GitLab","Репозитории и CI"],["slack","💼","Slack","Сообщения в каналы"],["tg","✈️","Telegram","Бот и уведомления"],["notion","📓","Notion","База знаний и заметки"],["drive","📁","Google Drive","Файлы и документы"],["gmail","✉️","Gmail","Почта"],["jira","📋","Jira","Задачи и спринты"],["web","🌍","Веб-поиск","Поиск в интернете"],["figma","🎯","Figma","Макеты"]];
+const def=()=>({tab:'ag',sel:null,goal:'',mg:[{id:1,name:'Руководитель',out:''}],
+ ag:A.map((a,i)=>({id:i,e:a[0],n:a[1],t:a[2],m:1,pl:[],st:'idle',out:''})),
+ pl:P.map(p=>({id:p[0],e:p[1],n:p[2],d:p[3],on:p[0]=='github'})),
+ api:{real:false,prov:'an',url:'https://api.openai.com/v1',key:'',model:'claude-haiku-5-5'}});
+let S;try{S=JSON.parse(localStorage.getItem('aiteam')||'null')}catch(e){}
+S=S||def();S.ag.forEach(a=>{if(a.st=='work')a.st='idle'});
+const save=()=>{try{localStorage.setItem('aiteam',JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mn=id=>(S.mg.find(m=>m.id==id)||{name:'—'}).name;
+const bal=()=>S.ag.forEach((a,i)=>a.m=S.mg[i%S.mg.length].id);
+const H=()=>S.api.real?'\n(Со страницы, опубликованной в чате, внешние запросы блокируются. Запустите файл у себя или на своём хостинге.)':'';
+const ST={idle:'ожидает',work:'работает…',done:'готово',err:'ошибка'};
+const T=t=>{S.tab=t;R()},Sel=i=>{S.sel=S.sel===i?null:i;R()};
+function Tp(i){const p=S.pl[i];p.on=!p.on;if(!p.on)S.ag.forEach(a=>a.pl=a.pl.filter(x=>x!=p.id));save();R()}
+function Ap(i,j){const a=S.ag[i],id=S.pl[j].id,k=a.pl.indexOf(id);k<0?a.pl.push(id):a.pl.splice(k,1);save();R()}
+function addP(){const v=$('#rp').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'').replace(/\.git$/,'');
+ if(!/^[\w.-]+\/[\w.-]+$/.test(v)){$('#pe').textContent='Введите владелец/репозиторий, например vercel/next.js';return}
+ if(!S.pl.some(p=>p.id=='gh:'+v))S.pl.push({id:'gh:'+v,e:'🧩',n:v,d:'Плагин из GitHub',on:true,c:1});save();R()}
+function delP(i){S.ag.forEach(a=>a.pl=a.pl.filter(x=>x!=S.pl[i].id));S.pl.splice(i,1);save();R()}
+function addM(){if(S.mg.length>2)return;S.mg.push({id:Date.now(),name:'Руководитель '+(S.mg.length+1),out:''});bal();save();R()}
+function delM(i){if(S.mg.length<2)return;S.mg.splice(i,1);bal();save();R()}
+async function llm(sys,usr){const a=S.api;if(!a.key)throw Error('нет API-ключа (вкладка «API»)');let r,d;
+ if(a.prov=='an'){r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':a.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:a.model,max_tokens:700,system:sys,messages:[{role:'user',content:usr}]})});
+  d=await r.json();if(!r.ok)throw Error((d.error&&d.error.message)||r.status);return d.content.map(c=>c.text||'').join('')}
+ r=await fetch(a.url.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+a.key},body:JSON.stringify({model:a.model,messages:[{role:'system',content:sys},{role:'user',content:usr}]})});
+ d=await r.json();if(!r.ok)throw Error((d.error&&d.error.message)||r.status);return d.choices[0].message.content}
+async function run(i,goal,plan){const a=S.ag[i];a.st='work';a.out='';R();
+ const pl=a.pl.map(id=>(S.pl.find(p=>p.id==id)||{}).n).filter(Boolean).join(', ')||'нет';
+ try{if(S.api.real)a.out=await llm(`Ты ИИ-агент «${a.n}». Твоя задача: ${a.t}. Доступные плагины: ${pl}. Отвечай кратко и по-русски.`,(goal||a.t)+(plan?'\nПоручение руководителя: '+plan:''));
+  else{await sleep(600+Math.random()*1800);a.out=`[демо] «${a.n}» выполнил задачу: ${a.t}`+(goal?`\nЦель команды: ${goal}`:'')+`\nПлагины: ${pl}`}
+  a.st='done'}catch(e){a.st='err';a.out='Ошибка: '+e.message+H()}
+ save();R()}
+async function team(){const g=S.goal.trim();
+ await Promise.all(S.mg.map(async m=>{const ids=S.ag.filter(a=>a.m==m.id);let plan='';
+  try{plan=S.api.real?await llm(`Ты ИИ-руководитель «${m.name}». Раздели цель между агентами и дай каждому короткое поручение. Агенты: ${ids.map(a=>a.n+' ('+a.t+')').join('; ')}`,g||'Выполнить текущие задачи'):`[демо] «${m.name}» разделил цель между агентами: ${ids.length}.`;m.out=plan}
+  catch(e){m.out='Ошибка: '+e.message+H();plan=''}
+  save();R();await Promise.all(ids.map(a=>run(a.id,g,S.api.real?plan:'')))}))}
+function vAg(){let d='';
+ if(S.sel!=null){const i=S.sel,a=S.ag[i];
+  d=`<div class="box"><div class="r"><span class="em">${a.e}</span><b>${a.n}</b><span class="mu">${ST[a.st]}</span></div>
+  <p class="mu">Задача агента</p><textarea oninput="S.ag[${i}].t=this.value;save()">${esc(a.t)}</textarea>
+  <p class="mu">Руководитель</p><select onchange="S.ag[${i}].m=+this.value;save();R()">${S.mg.map(m=>`<option value="${m.id}" ${m.id==a.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+  <p class="mu">Плагины агента (подключаются на вкладке «Плагины»)</p>
+  <div class="chips">${S.pl.map((p,j)=>p.on?`<button class="chip ${a.pl.includes(p.id)?'on':''}" onclick="Ap(${i},${j})">${p.e} ${esc(p.n)}</button>`:'').join('')||'<span class="mu">Нет подключённых плагинов</span>'}</div>
+  <button class="pri" onclick="run(${i},S.goal)">Выполнить задачу</button>${a.out?`<pre>${esc(a.out)}</pre>`:''}</div>`}
+ return d+'<div class="grid">'+S.ag.map(a=>`<div class="card ${S.sel===a.id?'sel':''}" onclick="Sel(${a.id})"><div class="r"><span class="em">${a.e}</span><b>${a.n}</b><i class="dot ${a.st}"></i></div><p>${esc(a.t)}</p><small class="mu">${esc(mn(a.m))}, плагинов: ${a.pl.length}</small></div>`).join('')+'</div>'}
+function vPl(){return '<p class="mu">Подключайте плагины и выдавайте их агентам. Свой плагин можно добавить прямо из репозитория GitHub.</p><div class="grid">'+S.pl.map((p,i)=>`<div class="card" style="cursor:default"><div class="r"><span class="em">${p.e}</span><b>${esc(p.n)}</b></div><p>${esc(p.d)}</p><div class="row"><button class="${p.on?'pri':''}" onclick="Tp(${i})">${p.on?'Подключён':'Подключить'}</button>${p.c?`<button onclick="delP(${i})" aria-label="Удалить плагин">✕</button>`:''}</div></div>`).join('')+'</div><div class="box"><b>Добавить плагин из GitHub</b><div class="row"><input type="text" id="rp" placeholder="владелец/репозиторий или ссылка"><button class="pri" onclick="addP()">Добавить</button></div><div class="mu" id="pe"></div></div>'}
+function vMg(){return '<p class="mu">Руководитель делит общую цель и раздаёт поручения своим агентам. Можно завести от 1 до 3 руководителей, агенты делятся между ними поровну.</p>'+S.mg.map((m,i)=>`<div class="box"><div class="row"><input type="text" value="${esc(m.name)}" oninput="S.mg[${i}].name=this.value;save()"><button onclick="delM(${i})" ${S.mg.length<2?'disabled':''}>Удалить</button></div><div class="mu">Агентов в подчинении: ${S.ag.filter(a=>a.m==m.id).length}</div>${m.out?`<pre>${esc(m.out)}</pre>`:''}</div>`).join('')+`<button class="pri" onclick="addM()" ${S.mg.length>2?'disabled':''}>Добавить руководителя (${S.mg.length} из 3)</button>`}
+function vApi(){const a=S.api;return `<div class="box"><p class="mu">API-ключ нужен руководителям и агентам, чтобы думать по-настоящему. Ключ хранится только в этом браузере. По умолчанию выбран Claude: вставьте ключ, и страница перейдёт в реальный режим.</p>
+<div class="row"><select onchange="S.api.prov=this.value;S.api.model=this.value=='an'?'claude-haiku-5-5':'gpt-4o-mini';save();R()"><option value="oa" ${a.prov=='oa'?'selected':''}>OpenAI-совместимый</option><option value="an" ${a.prov=='an'?'selected':''}>Anthropic (Claude)</option></select></div>
+${a.prov=='oa'?`<div class="row"><input type="text" value="${esc(a.url)}" oninput="S.api.url=this.value;save()" placeholder="Базовый URL"></div>`:''}
+<div class="row"><input type="password" value="${esc(a.key)}" oninput="S.api.key=this.value;S.api.real=!!this.value;save()" placeholder="API-ключ"><input type="text" value="${esc(a.model)}" oninput="S.api.model=this.value;save()" placeholder="Модель"></div>
+<label class="row"><input type="checkbox" style="flex:0 0 auto" ${a.real?'checked':''} onchange="S.api.real=this.checked;save();R()"> Реальный API (без галочки работает демо-режим)</label>
+<p class="mu">Со страницы, опубликованной в чате, внешние запросы блокируются. Реальные вызовы заработают, если открыть файл у себя или выложить его на свой хостинг.</p></div>`}
+function R(){const on=S.pl.filter(p=>p.on).length;
+ $('#stat').textContent=`Агентов: ${S.ag.length}, руководителей: ${S.mg.length}, плагинов: ${on}. Режим: ${S.api.real?'реальный API':'демо'}.`;
+ $('#tabs').innerHTML=[['ag','Агенты'],['pl','Плагины'],['mg','Руководители'],['api','API']].map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="T('${t[0]}')">${t[1]}</button>`).join('');
+ $('#view').innerHTML={ag:vAg,pl:vPl,mg:vMg,api:vApi}[S.tab]()}
+$('#goal').value=S.goal||'';$('#goal').oninput=e=>{S.goal=e.target.value;save()};R();
+</script></body></html>
